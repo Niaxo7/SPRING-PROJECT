@@ -1,0 +1,71 @@
+### Java / Maven / Spring Boot ###
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+
+
+
+### Node / Angular ###
+front/jwt-login-app/node_modules/
+front/jwt-login-app/dist/
+front/jwt-login-app/.angular/cache/
+front/jwt-login-app/.sass-cache/
+front/jwt-login-app/connect.lock
+front/jwt-login-app/coverage/
+front/jwt-login-app/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+.DS_Store
+Thumbs.db
+
+### OS ###
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+### Logs ###
+*.log
+logs/
