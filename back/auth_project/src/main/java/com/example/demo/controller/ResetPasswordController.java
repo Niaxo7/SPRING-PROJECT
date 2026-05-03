@@ -3,24 +3,35 @@ package com.example.demo.controller;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.PasswordResetService;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+@RequiredArgsConstructor
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/auth")
 public class ResetPasswordController {
-    @Autowired
-    UserRepository userRepository;
-    @Autowired
-    PasswordResetService passwordResetService;
-    @PostMapping("/reset-password")
-    public String resetPassword(@RequestBody String email) {
+
+    private final UserRepository userRepository;
+    private final PasswordResetService passwordResetService;
+
+    @PostMapping("/reset-password/request")
+    public ResponseEntity<String> requestReset(@RequestBody String email) {
         if (!userRepository.existsByUserEmail(email)) {
-            return "Error: Email not found!";
+            return ResponseEntity.badRequest().body("Error: Email not found.");
         }
         passwordResetService.createPasswordResetToken(email);
-        return "password reset link sent to ";
+        return ResponseEntity.ok("Password reset link sent.");
     }
-    
 
+    @PostMapping("/reset-password/confirm")
+    public ResponseEntity<String> confirmReset(
+            @RequestParam String token,
+            @RequestBody String newPassword) {
+        String result = passwordResetService.resetPassword(token, newPassword);
+        if (result.startsWith("Error")) {
+            return ResponseEntity.badRequest().body(result);
+        }
+        return ResponseEntity.ok(result);
+    }
 }

@@ -12,12 +12,12 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  username = '';
-  password = '';
+  userEmail    = '';
+  password     = '';
   showPassword = false;
 
-  loading = signal(false);
-  error = signal('');
+  loading    = signal(false);
+  error      = signal('');
   successMsg = signal('');
 
   constructor(private auth: AuthService, private router: Router) {
@@ -27,7 +27,7 @@ export class LoginComponent {
   }
 
   onSubmit(): void {
-    if (!this.username.trim() || !this.password.trim()) {
+    if (!this.userEmail.trim() || !this.password.trim()) {
       this.error.set('Please fill in both fields.');
       return;
     }
@@ -35,7 +35,7 @@ export class LoginComponent {
     this.error.set('');
     this.successMsg.set('');
 
-    this.auth.login({ username: this.username, password: this.password }).subscribe({
+    this.auth.login({ userEmail: this.userEmail.trim(), password: this.password }).subscribe({
       next: () => {
         this.loading.set(false);
         this.successMsg.set('Login successful! Redirecting…');
@@ -44,12 +44,11 @@ export class LoginComponent {
       error: err => {
         this.loading.set(false);
         if (err.status === 0) {
-          this.error.set('Cannot reach the server. Is Spring Boot running on port 8080?');
+          this.error.set('Unable to connect. Please try again later.');
         } else if (err.status === 401 || err.status === 403) {
-          this.error.set('Invalid username or password.');
+          this.error.set('Invalid email or password.');
         } else {
-          // Spring Boot may return the error as plain text too
-          this.error.set(`Server error: ${err.status} – ${err.error ?? err.statusText}`);
+          this.error.set('Something went wrong. Please try again.');
         }
       }
     });

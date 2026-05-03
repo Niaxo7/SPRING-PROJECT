@@ -1,22 +1,85 @@
 export interface LoginRequest {
-  username: string;
+  userEmail: string;
   password: string;
 }
 
 export interface SignupRequest {
-  name: string;
-  surname: string;
+  firstName: string;
+  lastName: string;
   userEmail: string;
   password: string;
-  role: string;
+  telephone?: string;
+  role: Role;
+  // Etudiant
+  filiere?: string;
+  niveau?: string;
+  // Enseignant
+  departement?: string;
+  // Technicien
+  specialite?: string;
+  // PersonnelAdministratif
+  service?: string;
+  direction?: string;
 }
 
-// Login returns a raw JWT string.
-// Signup returns a plain string e.g. "user added successfully".
+export interface UpdateProfileRequest {
+  firstName?: string;
+  lastName?: string;
+  userEmail?: string;
+  telephone?: string;
+  filiere?: string;
+  niveau?: string;
+  departement?: string;
+  specialite?: string;
+  service?: string;
+  direction?: string;
+}
+
+export interface UserProfileResponse {
+  id: number;
+  firstName: string;
+  lastName: string;
+  userEmail: string;
+  telephone?: string;
+  role: Role;
+  // Etudiant
+  filiere?: string;
+  niveau?: string;
+  // Enseignant
+  departement?: string;
+  impactPedagogique?: boolean;
+  // Technicien
+  specialite?: string;
+  disponible?: boolean;
+  // ResponsableTechnique
+  zone?: string;
+  // AdminiSysteme
+  niveauAcces?: number;
+  // PersonnelAdministratif
+  service?: string;
+  direction?: string;
+}
+
+export type Role =
+  | 'Etudiant'
+  | 'Enseignant'
+  | 'PersonnelAdministratif'
+  | 'Technicien'
+  | 'ResponsableTechnique'
+  | 'AdminiSysteme';
+
+export const ALL_ROLES: Role[] = [
+  'Etudiant',
+  'Enseignant',
+  'PersonnelAdministratif',
+  'Technicien',
+  'ResponsableTechnique',
+  'AdminiSysteme',
+];
+
 export interface DecodedToken {
   sub?: string;
   exp?: number;
   iat?: number;
-  roles?: string[];
   [key: string]: unknown;
 }

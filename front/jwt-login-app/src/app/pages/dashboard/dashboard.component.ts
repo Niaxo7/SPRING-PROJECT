@@ -1,41 +1,29 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { DecodedToken } from '../../models/auth.model';
+import { UserProfileResponse } from '../../models/auth.model';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
-  token = signal<string>('');
-  decoded = signal<DecodedToken | null>(null);
-  tokenParts = signal<{ header: string; payload: string; signature: string } | null>(null);
-  expiresIn = signal<string>('');
-  copied = signal(false);
+  profile      = signal<UserProfileResponse | null>(null);
+  expiresIn    = signal<string>('');
+  profileError = signal('');
 
   constructor(private auth: AuthService, private router: Router) {}
 
   ngOnInit(): void {
-    const raw = this.auth.getToken() ?? '';
-    this.token.set(raw);
+    const token = this.auth.getToken() ?? '';
+    const dec   = this.auth.decodeToken(token);
 
-    const dec = this.auth.decodeToken(raw);
-    this.decoded.set(dec);
-
-    // Split token for color display
-    const parts = raw.split('.');
-    if (parts.length === 3) {
-      this.tokenParts.set({ header: parts[0], payload: parts[1], signature: parts[2] });
-    }
-
-    // Expiry countdown
     if (dec?.exp) {
-      const ms = dec.exp * 1000 - Date.now();
+      const ms = (dec.exp as number) * 1000 - Date.now();
       if (ms > 0) {
         const mins = Math.floor(ms / 60000);
         const secs = Math.floor((ms % 60000) / 1000);
@@ -44,29 +32,32 @@ export class DashboardComponent implements OnInit {
         this.expiresIn.set('Expired');
       }
     }
-  }
 
-  decodedEntries(): [string, unknown][] {
-    const d = this.decoded();
-    return d ? Object.entries(d) : [];
-  }
-
-  formatValue(val: unknown): string {
-    if (typeof val === 'number' && (String(val).length === 10)) {
-      // likely a unix timestamp
-      return `${val} (${new Date(val * 1000).toLocaleString()})`;
-    }
-    return JSON.stringify(val);
-  }
-
-  copyToken(): void {
-    navigator.clipboard.writeText(this.token()).then(() => {
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 2000);
+    this.auth.getProfile().subscribe({
+      next: p  => this.profile.set(p),
+      error: () => this.profileError.set('Could not load profile.'),
     });
   }
 
   logout(): void {
     this.auth.logout();
+  }
+
+  displayRole(role: string): string {
+    const map: Record<string, string> = {
+      Etudiant:               'Étudiant',
+      Enseignant:             'Enseignant',
+      Technicien:             'Technicien',
+      ResponsableTechnique:   'Responsable technique',
+      AdminiSysteme:          'Administrateur système',
+      PersonnelAdministratif: 'Personnel administratif',
+    };
+    return map[role] ?? role;
+  }
+
+  initials(p: UserProfileResponse): string {
+    const f = p.firstName?.trim() || '?';
+    const l = p.lastName?.trim()  || '';
+    return (f[0] + (l[0] ?? '')).toUpperCase();
   }
 }

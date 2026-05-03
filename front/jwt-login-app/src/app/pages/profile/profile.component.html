@@ -1,0 +1,125 @@
+<div class="scene">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="card wide">
+    <div class="card-header">
+      <div class="header-row">
+        <a routerLink="/dashboard" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Dashboard
+        </a>
+        <span class="role-badge" *ngIf="profile()">{{ displayRole(profile()!.role) }}</span>
+      </div>
+      <h1 class="title">My Profile</h1>
+      <p class="subtitle" *ngIf="profile()">{{ profile()!.firstName }} {{ profile()!.lastName }} · {{ profile()!.userEmail }}</p>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading()">
+      <span class="spinner"></span>
+      <p>Loading profile…</p>
+    </div>
+
+    <!-- Error loading -->
+    <div class="alert alert-error" *ngIf="error() && !saving()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ error() }}
+    </div>
+
+    <!-- Success -->
+    <div class="alert alert-success" *ngIf="success()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      {{ success() }}
+    </div>
+
+    <!-- Form -->
+    <form class="form" (ngSubmit)="onSave()" novalidate *ngIf="profile() && !loading()">
+
+      <h3 class="section-title">Personal information</h3>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="firstName" class="label">First name</label>
+          <input id="firstName" type="text" class="input" [(ngModel)]="firstName" name="firstName" [disabled]="saving()"/>
+        </div>
+        <div class="field">
+          <label for="lastName" class="label">Last name</label>
+          <input id="lastName" type="text" class="input" [(ngModel)]="lastName" name="lastName" [disabled]="saving()"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label">Email</label>
+        <input type="email" class="input readonly" [value]="profile()!.userEmail" disabled/>
+        <span class="hint">Email cannot be changed.</span>
+      </div>
+
+      <div class="field">
+        <label for="telephone" class="label">Phone</label>
+        <input id="telephone" type="tel" class="input" [(ngModel)]="telephone" name="telephone" [disabled]="saving()" placeholder="0550000000"/>
+      </div>
+
+      <!-- Role-specific fields -->
+      <ng-container *ngIf="profile()!.role === 'Etudiant'">
+        <h3 class="section-title">Student information</h3>
+        <div class="row-2">
+          <div class="field">
+            <label for="filiere" class="label">Filière</label>
+            <input id="filiere" type="text" class="input" [(ngModel)]="filiere" name="filiere" [disabled]="saving()"/>
+          </div>
+          <div class="field">
+            <label for="niveau" class="label">Niveau</label>
+            <input id="niveau" type="text" class="input" [(ngModel)]="niveau" name="niveau" [disabled]="saving()"/>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="profile()!.role === 'Enseignant'">
+        <h3 class="section-title">Teaching information</h3>
+        <div class="field">
+          <label for="departement" class="label">Département</label>
+          <input id="departement" type="text" class="input" [(ngModel)]="departement" name="departement" [disabled]="saving()"/>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="profile()!.role === 'Technicien'">
+        <h3 class="section-title">Technical information</h3>
+        <div class="field">
+          <label for="specialite" class="label">Spécialité</label>
+          <input id="specialite" type="text" class="input" [(ngModel)]="specialite" name="specialite" [disabled]="saving()"/>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="profile()!.role === 'PersonnelAdministratif'">
+        <h3 class="section-title">Administrative information</h3>
+        <div class="row-2">
+          <div class="field">
+            <label for="service" class="label">Service</label>
+            <input id="service" type="text" class="input" [(ngModel)]="service" name="service" [disabled]="saving()"/>
+          </div>
+          <div class="field">
+            <label for="direction" class="label">Direction</label>
+            <input id="direction" type="text" class="input" [(ngModel)]="direction" name="direction" [disabled]="saving()"/>
+          </div>
+        </div>
+      </ng-container>
+
+      <button type="submit" class="btn-submit" [disabled]="saving()">
+        <span class="btn-text" *ngIf="!saving()">
+          Save changes
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </span>
+        <span class="spinner" *ngIf="saving()"></span>
+      </button>
+    </form>
+  </div>
+</div>

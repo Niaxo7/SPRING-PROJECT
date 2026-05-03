@@ -1,35 +1,42 @@
 package com.example.demo.controller;
 
-import com.example.demo.repository.UserRepository;
-import com.example.demo.Security.JwtUtil;
-import org.springframework.security.authentication.*;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
 import com.example.demo.model.dto.request.LoginRequest;
 import com.example.demo.model.dto.request.SignUpRequest;
+import com.example.demo.service.TokenBlacklistService;
 import com.example.demo.service.UserService;
-
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/auth")
 public class AuthController {
-    
-    private final AuthenticationManager authenticationManager;
-    private final UserRepository userRepository;
-    private final PasswordEncoder encoder;
-    private final JwtUtil jwtUtils;
+
     private final UserService userService;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @PostMapping("/signin")
-    public String authenticateUser(@RequestBody LoginRequest user) {
-        return userService.login(user);
+    public ResponseEntity<String> signin(@Valid @RequestBody LoginRequest request) {
+        String token = userService.login(request);
+        return ResponseEntity.ok(token);
     }
-    
+
     @PostMapping("/signup")
-    public String registerUser(@RequestBody SignUpRequest user) {
-        return userService.saveUser(user);
+    public ResponseEntity<String> signup(@Valid @RequestBody SignUpRequest request) {
+        String result = userService.saveUser(request);
+        if (result.startsWith("Error")) {
+            return ResponseEntity.badRequest().body(result);
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(@RequestHeader("Authorization") String bearerToken) {
+        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
+            tokenBlacklistService.blacklist(bearerToken.substring(7));
+        }
+        return ResponseEntity.ok("Logged out successfully.");
     }
 }

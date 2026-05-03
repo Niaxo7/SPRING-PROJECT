@@ -22,10 +22,11 @@
   display: flex; align-items: center; justify-content: space-between;
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
   padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;
+  flex-wrap: wrap; gap: 0.75rem;
 }
 .brand { display: flex; align-items: center; gap: 0.6rem; }
 .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
-.topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+.topbar-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 0.4rem;
@@ -37,6 +38,15 @@
 .dot { width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
 .dot-red { background: var(--error); }
 @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+
+.btn-profile {
+  display: flex; align-items: center; gap: 0.4rem;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 8px; padding: 0.4rem 0.85rem;
+  font-family: var(--font-body); font-size: 0.8rem; text-decoration: none;
+  transition: color .2s, border-color .2s;
+}
+.btn-profile:hover { color: var(--text); border-color: rgba(255,255,255,.15); }
 
 .btn-logout {
   display: flex; align-items: center; gap: 0.4rem;
@@ -62,67 +72,70 @@
 }
 .panel-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
 
-.btn-copy {
-  display: flex; align-items: center; gap: 0.35rem;
+/* Profile panel */
+.profile-summary { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+  color: white; flex-shrink: 0;
+}
+
+.profile-info { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.profile-name  { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-email { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-phone { font-size: 0.78rem; color: var(--text-muted); }
+
+.role-details { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
+.detail-chip {
+  font-size: 0.72rem; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 0.25rem 0.65rem; color: var(--text-muted);
+}
+
+.role-badge {
+  font-size: 0.72rem; font-weight: 600;
+  background: rgba(108,99,255,.12); color: #a78bfa;
+  padding: 0.2rem 0.65rem; border-radius: 100px;
+  white-space: nowrap;
+}
+
+.edit-profile-link {
+  display: inline-block; font-size: 0.78rem;
+  color: var(--accent-light); text-decoration: none; font-weight: 500;
+  transition: opacity .2s;
+}
+.edit-profile-link:hover { opacity: .75; text-decoration: underline; }
+
+.panel-profile-error { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Action cards */
+.action-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.action-card {
+  display: flex; align-items: center; gap: 1rem;
   background: var(--surface-2); border: 1px solid var(--border);
-  color: var(--text-muted); border-radius: 7px; padding: 0.3rem 0.7rem;
-  font-size: 0.75rem; cursor: pointer; font-family: var(--font-body);
-  transition: color .2s, border-color .2s;
-}
-.btn-copy:hover { color: var(--text); border-color: rgba(255,255,255,.15); }
-
-.tag {
-  font-size: 0.65rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--text-muted); background: var(--surface-2);
-  border: 1px solid var(--border); border-radius: 100px; padding: .2rem .6rem;
+  border-radius: 10px; padding: 0.9rem 1rem;
+  transition: border-color .2s;
 }
 
-/* Token display */
-.token-display {
-  background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 10px; padding: 1rem;
-  font-family: 'Courier New', monospace; font-size: 0.72rem;
-  word-break: break-all; line-height: 1.7;
-}
-.tok-header  { color: #f472b6; }
-.tok-payload { color: #34d399; }
-.tok-sig     { color: #60a5fa; }
-.tok-dot     { color: var(--text-muted); }
+.action-card--soon { opacity: 0.6; cursor: default; }
 
-.token-legend {
-  display: flex; gap: 1.2rem; margin-top: 0.85rem;
-  font-size: 0.72rem; color: var(--text-muted);
-}
-.token-legend span { display: flex; align-items: center; gap: 0.35rem; }
-.leg { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
-.leg.header  { background: #f472b6; }
-.leg.payload { background: #34d399; }
-.leg.sig     { background: #60a5fa; }
-
-/* Claims */
-.claims-list { display: flex; flex-direction: column; gap: 0.55rem; }
-.claim-row {
-  display: grid; grid-template-columns: 100px 1fr;
-  gap: 0.75rem; align-items: start;
-  background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 8px; padding: 0.6rem 0.85rem;
-}
-.claim-key {
-  font-family: 'Courier New', monospace; font-size: 0.72rem;
-  color: #a78bfa; font-weight: 600; white-space: nowrap;
-}
-.claim-val {
-  font-family: 'Courier New', monospace; font-size: 0.72rem;
-  color: var(--text); word-break: break-all;
+.action-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(108,99,255,.1); border: 1px solid rgba(108,99,255,.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #a78bfa; flex-shrink: 0;
 }
 
-.no-decode { color: var(--text-muted); font-size: 0.85rem; }
+.action-body { flex: 1; min-width: 0; }
+.action-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.15rem; }
+.action-desc  { font-size: 0.74rem; color: var(--text-muted); }
 
-/* Info bar */
-.info-bar {
-  display: flex; align-items: center; gap: 0.5rem;
-  margin-top: 1.25rem;
-  font-size: 0.75rem; color: var(--text-muted);
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 10px; padding: 0.7rem 1rem;
+.soon-badge {
+  font-size: 0.65rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  background: rgba(167,139,250,.1); border: 1px solid rgba(167,139,250,.25);
+  color: #a78bfa; border-radius: 100px; padding: 0.2rem 0.55rem;
+  white-space: nowrap;
 }
